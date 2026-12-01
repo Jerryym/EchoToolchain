@@ -99,6 +99,10 @@ InitTestScene*.unity*
 /[Aa]ssets/[Ii]nit[Tt]est[Ss]cene*.unity*
 /.vscode
 
-# Settings
-PTGTool.asset
-CSVToSO.asset
+# MCP
+Tools/EchoToolchain.Mcp/*/bin/
+Tools/EchoToolchain.Mcp/*/obj/
+
+# Keep standalone MCP project definitions versioned
+!Tools/EchoToolchain.Mcp/EchoToolchain.Mcp.sln
+!Tools/EchoToolchain.Mcp/*/*.csproj
