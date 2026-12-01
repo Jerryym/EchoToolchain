@@ -1,17 +1,17 @@
 using Echo.Mcp.Bridge;
 
-namespace EchoKnight.Mcp.Server
+namespace Echo.Mcp.Server
 {
 	public static class BridgeManager
 	{
-		private static EchoKnightBridge? s_Instance;
+		private static EchoBridge? s_Instance;
 
-		public static async Task<EchoKnightBridge> GetBridgeAsync()
+		public static async Task<EchoBridge> GetBridgeAsync()
 		{
 			if (s_Instance != null)
 				return s_Instance;
 
-			s_Instance = new EchoKnightBridge();
+			s_Instance = new EchoBridge();
 			await s_Instance.ConnectAsync();
 
 			return s_Instance;

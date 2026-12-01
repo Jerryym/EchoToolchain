@@ -1,13 +1,13 @@
-﻿
+
 Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
 VisualStudioVersion = 17.14.37628.2
 MinimumVisualStudioVersion = 10.0.40219.1
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "EchoKnight.Mcp.Server", "EchoKnight.Mcp.Server\EchoKnight.Mcp.Server.csproj", "{9DCA0A96-C697-4D90-81E8-A02B837C37FD}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "EchoToolchain.Mcp.Server", "EchoToolchain.Mcp.Server\EchoToolchain.Mcp.Server.csproj", "{9DCA0A96-C697-4D90-81E8-A02B837C37FD}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "EchoKnight.Mcp.Bridge", "EchoKnight.Mcp.Bridge\EchoKnight.Mcp.Bridge.csproj", "{FD2E6AAE-0EDB-4E8E-B8DE-28667543EB6B}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "EchoToolchain.Mcp.Bridge", "EchoToolchain.Mcp.Bridge\EchoToolchain.Mcp.Bridge.csproj", "{FD2E6AAE-0EDB-4E8E-B8DE-28667543EB6B}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "EchoKnight.Mcp.Protocol", "EchoKnight.Mcp.Protocol\EchoKnight.Mcp.Protocol.csproj", "{A7659875-7650-4CDB-AD83-542CF1552A32}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "EchoToolchain.Mcp.Protocol", "EchoToolchain.Mcp.Protocol\EchoToolchain.Mcp.Protocol.csproj", "{A7659875-7650-4CDB-AD83-542CF1552A32}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution

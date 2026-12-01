@@ -3,7 +3,7 @@ using Echo.Mcp.Protocol;
 using ModelContextProtocol.Server;
 using System.ComponentModel;
 
-namespace EchoKnight.Mcp.Server.Tools
+namespace Echo.Mcp.Server.Tools
 {
 	[McpServerToolType]
 	public static class SceneTools
@@ -15,7 +15,7 @@ namespace EchoKnight.Mcp.Server.Tools
 		[Description("查询当前 Unity Editor 场景信息")]
 		public static async Task<IPCResponse> QueryScene()
 		{
-			EchoKnightBridge bridge = await BridgeManager.GetBridgeAsync();
+			EchoBridge bridge = await BridgeManager.GetBridgeAsync();
 
 			IPCRequest request = new IPCRequest
 			{

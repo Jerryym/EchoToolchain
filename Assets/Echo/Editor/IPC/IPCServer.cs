@@ -102,7 +102,7 @@ namespace Echo.Editor.IPC
 				while (!cancellationToken.IsCancellationRequested)
 				{
 					TcpClient client = await m_listener.AcceptTcpClientAsync();
-					Debug.Log("EchoKnight IPC client connected.");
+					Debug.Log("EchoToolchain IPC client connected.");
 					await HandleClientAsync(client, cancellationToken);
 				}
 			}
@@ -134,7 +134,7 @@ namespace Echo.Editor.IPC
 							break;
 
 						string requestStr = JsonConvert.SerializeObject(request, Formatting.None, s_jsonOptions);
-						Debug.Log($"EchoKnight IPC received: {requestStr}");
+						Debug.Log($"EchoToolchain IPC received: {requestStr}");
 
 						IPCResponse response = await m_dispatcher.DispatchAsync(request);
 						await WriteMessageAsync(stream, response, cancellationToken);

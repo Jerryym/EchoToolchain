@@ -1,9 +1,9 @@
-using EchoKnight.Mcp.Server;
+using Echo.Mcp.Server;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 
-namespace Echo.MCP
+namespace Echo.Mcp.Server
 {
 	internal class Program
 	{

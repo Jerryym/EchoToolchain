@@ -100,5 +100,9 @@ InitTestScene*.unity*
 /.vscode
 
 # MCP
-Tools/EchoKnight.Mcp/*/bin/
-Tools/EchoKnight.Mcp/*/obj/
+Tools/EchoToolchain.Mcp/*/bin/
+Tools/EchoToolchain.Mcp/*/obj/
+
+# Keep standalone MCP project definitions versioned
+!Tools/EchoToolchain.Mcp/EchoToolchain.Mcp.sln
+!Tools/EchoToolchain.Mcp/*/*.csproj

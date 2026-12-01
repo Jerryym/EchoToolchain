@@ -6,9 +6,9 @@ using System.Text.Json;
 namespace Echo.Mcp.Bridge
 {
 	/// <summary>
-	/// EchoKnight 通信桥接器
+	/// EchoToolchain 通信桥接器
 	/// </summary>
-	public class EchoKnightBridge : IDisposable
+	public class EchoBridge : IDisposable
 	{
 		/// <summary>
 		/// Unity Editor 地址
@@ -38,7 +38,7 @@ namespace Echo.Mcp.Bridge
 			PropertyNamingPolicy = JsonNamingPolicy.CamelCase
 		};
 
-		public EchoKnightBridge(string host = "127.0.0.1", int port = 9257)
+		public EchoBridge(string host = "127.0.0.1", int port = 9257)
 		{
 			m_host = host;
 			m_port = port;
@@ -51,7 +51,7 @@ namespace Echo.Mcp.Bridge
 		}
 
 		/// <summary>
-		/// 连接 EchoKnight
+		/// 连接 EchoToolchain
 		/// </summary>
 		public async Task ConnectAsync(CancellationToken cancellationToken = default)
 		{
@@ -73,7 +73,7 @@ namespace Echo.Mcp.Bridge
 		}
 
 		/// <summary>
-		/// 断开 EchoKnight
+		/// 断开 EchoToolchain
 		/// </summary>
 		public void Disconnect()
 		{
@@ -109,7 +109,7 @@ namespace Echo.Mcp.Bridge
 		private async Task SendAsync(IPCRequest request, CancellationToken cancellationToken = default)
 		{
 			if (m_client == null || !m_client.Connected)
-				throw new InvalidOperationException("EchoKnight 未连接");
+				throw new InvalidOperationException("EchoToolchain 未连接");
 
 			//转为json字符串
 			string json = JsonSerializer.Serialize(request, s_jsonOptions);
@@ -129,7 +129,7 @@ namespace Echo.Mcp.Bridge
 		private async Task<IPCResponse?> ReceiveAsync(CancellationToken cancellationToken = default)
 		{
 			if (m_client == null || !m_client.Connected)
-				throw new InvalidOperationException("EchoKnight 未连接");
+				throw new InvalidOperationException("EchoToolchain 未连接");
 
 			NetworkStream stream = m_client.GetStream();
 			string? json = await ReadMessageAsync(stream, cancellationToken);
