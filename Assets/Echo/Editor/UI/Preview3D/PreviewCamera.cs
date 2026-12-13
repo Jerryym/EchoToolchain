@@ -103,9 +103,8 @@ namespace Echo.Editor.UI
 		public PreviewCamera(Camera camera)
 		{
 			m_camera = camera;
-
-			Position = new Vector3(0f, 3f, -5f);
-			Rotation = Quaternion.Euler(30f, 0f, 0f);
+			m_camera.transform.position = new Vector3(0f, 3f, -5f);
+			m_camera.transform.LookAt(m_pivot);
 
 			NearClipPlane = 0.01f;
 			FarClipPlane = 1000f;
@@ -124,6 +123,9 @@ namespace Echo.Editor.UI
 		/// </summary>
 		public void Pan(Vector2 delta, float viewportHeight)
 		{
+			if (viewportHeight <= 0f)
+				return;
+
 			Transform transform = m_camera.transform;
 			float viewHeight;
 			if (m_camera.orthographic)

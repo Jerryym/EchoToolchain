@@ -12,16 +12,15 @@ namespace Echo.Editor.UI
 		/// <summary>
 		/// 预览渲染器
 		/// </summary>
-		private PreviewRenderer m_renderer = null;
+		private readonly PreviewRenderer m_renderer = null;
 		/// <summary>
 		/// 预览相机
 		/// </summary>
-		private PreviewCamera m_camera = null;
-
+		private readonly PreviewCamera m_camera = null;
 		/// <summary>
 		/// 预览图像
 		/// </summary>
-		private Image m_previewImage = null;
+		private readonly Image m_previewImage = null;
 
 		/// <summary>
 		/// 预览区域
@@ -37,11 +36,8 @@ namespace Echo.Editor.UI
 		/// </summary>
 		private bool m_isDisposed = false;
 
-
 		public Preview3DElement()
 		{
-			m_renderer = new PreviewRenderer();
-
 			m_renderer = new PreviewRenderer();
 			m_camera = new PreviewCamera(m_renderer.Camera);
 
@@ -57,12 +53,11 @@ namespace Echo.Editor.UI
 
 			//注册事件
 			RegisterCallback<GeometryChangedEvent>(OnGeometryChanged);
-			RegisterCallback<PointerDownEvent>(OnPointerDown);
-			RegisterCallback<PointerMoveEvent>(OnPointerMove);
-			RegisterCallback<PointerUpEvent>(OnPointerUp);
-			RegisterCallback<PointerCaptureOutEvent>(OnPointerCaptureOut);
+			RegisterCallback<MouseDownEvent>(OnMouseDown);
+			RegisterCallback<MouseMoveEvent>(OnMouseMove);
+			RegisterCallback<MouseUpEvent>(OnMouseUp);
+			RegisterCallback<MouseCaptureOutEvent>(OnMouseCaptureOut);
 			RegisterCallback<WheelEvent>(OnWheel);
-			RegisterCallback<KeyDownEvent>(OnKeyDown);
 		}
 
 		public void Dispose()
@@ -77,12 +72,11 @@ namespace Echo.Editor.UI
 
 			//注销事件
 			UnregisterCallback<GeometryChangedEvent>(OnGeometryChanged);
-			UnregisterCallback<PointerDownEvent>(OnPointerDown);
-			UnregisterCallback<PointerMoveEvent>(OnPointerMove);
-			UnregisterCallback<PointerUpEvent>(OnPointerUp);
-			UnregisterCallback<PointerCaptureOutEvent>(OnPointerCaptureOut);
+			UnregisterCallback<MouseDownEvent>(OnMouseDown);
+			UnregisterCallback<MouseMoveEvent>(OnMouseMove);
+			UnregisterCallback<MouseUpEvent>(OnMouseUp);
+			UnregisterCallback<MouseCaptureOutEvent>(OnMouseCaptureOut);
 			UnregisterCallback<WheelEvent>(OnWheel);
-			UnregisterCallback<KeyDownEvent>(OnKeyDown);
 
 			//解除纹理引用
 			m_previewImage.image = null;
@@ -128,10 +122,12 @@ namespace Echo.Editor.UI
 		/// </summary>
 		private void Render()
 		{
+			Debug.Log($"Preview Render: {m_previewRect}");
+
 			if (m_previewRect.width <= 0 || m_previewRect.height <= 0)
 				return;
 
-			m_previewImage.image = m_renderer.Render(m_previewRect); ;
+			m_previewImage.image = m_renderer.Render(m_previewRect);
 			m_previewImage.MarkDirtyRepaint();
 		}
 
@@ -162,38 +158,38 @@ namespace Echo.Editor.UI
 		/// <summary>
 		/// 鼠标按下事件
 		/// </summary>
-		private void OnPointerDown(PointerDownEvent evt)
+		private void OnMouseDown(MouseDownEvent evt)
 		{
-			Debug.Log("OnPointerDown");
+			Debug.Log("OnMouseDown");
 			//获取焦点
 			Focus();
 
 			if (evt.button != (int)MouseButton.MiddleMouse && evt.button != (int)MouseButton.RightMouse)
 				return;
 
-			PointerCaptureHelper.CapturePointer(this, evt.pointerId);
+			MouseCaptureController.CaptureMouse(this);
 			evt.StopPropagation();
 		}
 
 		/// <summary>
 		/// 鼠标移动事件
 		/// </summary>
-		private void OnPointerMove(PointerMoveEvent evt)
+		private void OnMouseMove(MouseMoveEvent evt)
 		{
-			Debug.Log("OnPointerMove");
-			if (!PointerCaptureHelper.HasPointerCapture(this, evt.pointerId))
+			Debug.Log("OnMouseMove");
+			if (!MouseCaptureController.HasMouseCapture(this))
 				return;
 
 			int rightMask = 1 << (int)MouseButton.RightMouse;
 			int middleMask = 1 << (int)MouseButton.MiddleMouse;
 			if ((evt.pressedButtons & rightMask) != 0)//旋转
 			{
-				m_camera.Rotate(evt.deltaPosition);
+				m_camera.Rotate(evt.mouseDelta);
 				ScheduleRender();
 			}
 			else if ((evt.pressedButtons & middleMask) != 0)//平移
 			{
-				m_camera.Pan(evt.deltaPosition, m_previewRect.height);
+				m_camera.Pan(evt.mouseDelta, m_previewRect.height);
 				ScheduleRender();
 			}
 		}
@@ -201,10 +197,10 @@ namespace Echo.Editor.UI
 		/// <summary>
 		/// 鼠标施放事件
 		/// </summary>
-		private void OnPointerUp(PointerUpEvent evt)
+		private void OnMouseUp(MouseUpEvent evt)
 		{
-			Debug.Log("OnPointerUp");
-			if (!PointerCaptureHelper.HasPointerCapture(this, evt.pointerId))
+			Debug.Log("OnMouseUp");
+			if (!MouseCaptureController.HasMouseCapture(this))
 				return;
 
 			int rightMask = 1 << (int)MouseButton.RightMouse;
@@ -215,16 +211,16 @@ namespace Echo.Editor.UI
 			if ((evt.pressedButtons & (rightMask | middleMask)) != 0)
 				return;
 
-			PointerCaptureHelper.ReleasePointer(this, evt.pointerId);
+			MouseCaptureController.ReleaseMouse();
 			evt.StopPropagation();
 		}
 
 		/// <summary>
-		/// Pointer捕获丢失事件
+		/// 鼠标捕获丢失事件
 		/// </summary>
-		private void OnPointerCaptureOut(PointerCaptureOutEvent evt)
+		private void OnMouseCaptureOut(MouseCaptureOutEvent evt)
 		{
-			Debug.Log("OnPointerCaptureOut");
+			Debug.Log("OnMouseCaptureOut");
 		}
 
 		/// <summary>
@@ -238,21 +234,6 @@ namespace Echo.Editor.UI
 
 			//缩放
 			m_camera.Zoom(evt.delta.y);
-			ScheduleRender();
-			evt.StopPropagation();
-		}
-
-		/// <summary>
-		/// 键盘按下事件
-		/// </summary>
-		private void OnKeyDown(KeyDownEvent evt)
-		{
-			Debug.Log("OnKeyDown");
-			if (evt.keyCode != KeyCode.F)
-				return;
-
-			//居中聚焦
-			//m_camera.FocusAll();
 			ScheduleRender();
 			evt.StopPropagation();
 		}

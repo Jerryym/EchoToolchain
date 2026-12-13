@@ -21,6 +21,11 @@ namespace Echo.Editor.UI
 
 		private readonly HashSet<GameObject> m_gameObjects = new HashSet<GameObject>();
 
+		/// <summary>
+		/// MSAA采样数量
+		/// </summary>
+		private int m_msaaSamples = 4;
+
 		public Camera Camera => m_previewUtil.camera;
 
 		public PreviewRenderer()
@@ -47,29 +52,22 @@ namespace Echo.Editor.UI
 		/// </summary>
 		public Texture Render(Rect rect)
 		{
-			//m_previewUtil.BeginPreview(rect, GUIStyle.none);
-			//m_previewUtil.Render(true, false);
-			//return m_previewUtil.EndPreview();
-
-			var sw = System.Diagnostics.Stopwatch.StartNew();
-
 			m_previewUtil.BeginPreview(rect, GUIStyle.none);
-			double beginTime = sw.Elapsed.TotalMilliseconds;
+
+			RenderTexture rt = m_previewUtil.camera.targetTexture;
+			Debug.Log($"RT: {rt}, Size: {rt.width}x{rt.height}, " + $"MSAA: {rt.antiAliasing}, Created: {rt.IsCreated()}");
+			if (rt.antiAliasing != m_msaaSamples)
+			{
+				//结束当前预览
+				m_previewUtil.EndPreview();
+				//应用MSAA设置
+				ApplyMSAA(rt);
+				//重新开启预览，恢复渲染上下文
+				m_previewUtil.BeginPreview(rect, GUIStyle.none);
+			}
 
 			m_previewUtil.Render(true, false);
-			double renderTime = sw.Elapsed.TotalMilliseconds;
-
-			Texture texture = m_previewUtil.EndPreview();
-			double endTime = sw.Elapsed.TotalMilliseconds;
-
-			Debug.Log(
-				$"BeginPreview: {beginTime:F2}ms | " +
-				$"Render: {renderTime - beginTime:F2}ms | " +
-				$"EndPreview: {endTime - renderTime:F2}ms | " +
-				$"Total: {endTime:F2}ms"
-			);
-
-			return texture;
+			return m_previewUtil.EndPreview();
 		}
 
 		/// <summary>
@@ -121,6 +119,20 @@ namespace Echo.Editor.UI
 		}
 
 		/// <summary>
+		/// 设置MSAA采样数量
+		/// </summary>
+		public void SetMSAA(bool setMSAA, int samples)
+		{
+			if (!setMSAA)
+				return;
+
+			if (samples != 1 && samples != 2 && samples != 4 && samples != 8)
+				throw new ArgumentOutOfRangeException(nameof(samples));
+
+			m_msaaSamples = samples;
+		}
+
+		/// <summary>
 		/// 初始化相机
 		/// </summary>
 		private void InitCamera()
@@ -154,6 +166,31 @@ namespace Echo.Editor.UI
 
 			//环境光设置
 			m_previewUtil.ambientColor = new Color(0.25f, 0.25f, 0.25f);
+		}
+
+		/// <summary>
+		/// 应用MSAA
+		/// </summary>
+		private void ApplyMSAA(RenderTexture rt)
+		{
+			Camera camera = m_previewUtil.camera;
+			if (!camera.allowMSAA)
+				return;
+
+			if (rt.antiAliasing == m_msaaSamples)
+				return;
+
+			camera.targetTexture = null;
+			try
+			{
+				rt.Release();
+				rt.antiAliasing = m_msaaSamples;
+				rt.Create();
+			}
+			finally
+			{
+				camera.targetTexture = rt;
+			}
 		}
 	}
 }
