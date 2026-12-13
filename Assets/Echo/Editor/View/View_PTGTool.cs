@@ -46,6 +46,8 @@ namespace Echo.Editor
 		private Button m_saveSettingBtn = null;
 		private Button m_okBtn = null;
 		private Button m_cancelBtn = null;
+
+		private Preview3DElement m_preview = null;
 		#endregion
 
 		#region 事件
@@ -127,8 +129,45 @@ namespace Echo.Editor
 
 		private void InitWidget()
 		{
+			TwoPaneSplitView splitView = new TwoPaneSplitView(0, 360, TwoPaneSplitViewOrientation.Vertical);
+			splitView.style.flexGrow = 1;
+			Add(splitView);
+
+			VisualElement formPane = new VisualElement();
+			formPane.style.flexDirection = FlexDirection.Column;
+			formPane.style.flexGrow = 1;
+			formPane.style.minHeight = 160;
+			splitView.Add(formPane);
+
 			m_scrollView = new ScrollView(ScrollViewMode.VerticalAndHorizontal);
-			this.Add(m_scrollView);
+			m_scrollView.style.flexGrow = 1;
+			m_scrollView.style.flexShrink = 1;
+			m_scrollView.style.minHeight = 80;
+			formPane.Add(m_scrollView);
+
+			m_preview = new Preview3DElement();
+			m_preview.style.flexGrow = 1;
+			m_preview.style.minHeight = 160;
+			m_preview.style.marginTop = 6;
+			m_preview.style.marginRight = 6;
+			m_preview.style.marginBottom = 6;
+			m_preview.style.marginLeft = 6;
+			splitView.Add(m_preview);
+
+			//临时测试：预览区放一个立方体
+			GameObject cube = GameObject.CreatePrimitive(PrimitiveType.Cube);
+			cube.hideFlags = HideFlags.HideAndDontSave;
+			cube.transform.position = Vector3.zero;
+			Shader litShader = Shader.Find("Universal Render Pipeline/Lit");
+			if (litShader != null)
+			{
+				Material litMaterial = new Material(litShader);
+				litMaterial.hideFlags = HideFlags.HideAndDontSave;
+				cube.GetComponent<MeshRenderer>().sharedMaterial = litMaterial;
+			}
+			m_preview.AddGameObject(cube);
+
+			RegisterCallback<DetachFromPanelEvent>(_ => m_preview.Dispose());
 
 			//地形配置文件
 			m_terrainCfgField = new ObjectField("地形配置文件");
@@ -161,7 +200,7 @@ namespace Echo.Editor
 			InitLODSetting();
 			
 			//按钮
-			InitButton();
+			InitButton(formPane);
 		}
 
 		private void InitBaseParam(GroupBox groupBox)
@@ -254,12 +293,13 @@ namespace Echo.Editor
 			m_lodLevelField.style.display = m_toggleLOD.value ? DisplayStyle.Flex : DisplayStyle.None;
 		}
 
-		private void InitButton()
+		private void InitButton(VisualElement parent)
 		{
 			VisualElement buttonPanel = new VisualElement();
 			buttonPanel.style.flexDirection = FlexDirection.Row;
+			buttonPanel.style.flexShrink = 0;
 			buttonPanel.style.justifyContent = Justify.FlexEnd;
-			m_scrollView.Add(buttonPanel);
+			parent.Add(buttonPanel);
 
 			m_refreshBtn = new Button();
 			m_refreshBtn.text = "生成/刷新";
