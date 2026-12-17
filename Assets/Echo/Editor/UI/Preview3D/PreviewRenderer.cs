@@ -121,15 +121,13 @@ namespace Echo.Editor.UI
 		/// <summary>
 		/// 设置MSAA采样数量
 		/// </summary>
-		public void SetMSAA(bool setMSAA, int samples)
+		public void SetMSAA(int samples)
 		{
-			if (!setMSAA)
-				return;
-
 			if (samples != 1 && samples != 2 && samples != 4 && samples != 8)
 				throw new ArgumentOutOfRangeException(nameof(samples));
 
 			m_msaaSamples = samples;
+			m_previewUtil.camera.allowMSAA = samples > 1;
 		}
 
 		/// <summary>
@@ -174,13 +172,8 @@ namespace Echo.Editor.UI
 		private void ApplyMSAA(RenderTexture rt)
 		{
 			Camera camera = m_previewUtil.camera;
-			if (!camera.allowMSAA)
-				return;
-
-			if (rt.antiAliasing == m_msaaSamples)
-				return;
-
 			camera.targetTexture = null;
+
 			try
 			{
 				rt.Release();

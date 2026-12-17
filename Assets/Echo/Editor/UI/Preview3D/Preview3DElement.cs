@@ -39,6 +39,7 @@ namespace Echo.Editor.UI
 		public Preview3DElement()
 		{
 			m_renderer = new PreviewRenderer();
+			m_renderer.SetMSAA(4);
 			m_camera = new PreviewCamera(m_renderer.Camera);
 
 			m_previewImage = new Image();
